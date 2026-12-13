@@ -170,6 +170,112 @@ def handle_students_menu() -> None:
             print(f'Помилка: {format_error(exc)}')
 
 
+def handle_schedule_menu() -> None:
+    while True:
+        print('\n--- Керування розкладом ---')
+        print('1. Переглянути розклад')
+        print('2. Додати заняття')
+        print('0. Назад')
+        choice = input('Ваш вибір: ').strip()
+
+        try:
+            if choice == '1':
+                print_records(services.list_schedules(), 'Розклад порожній.')
+            elif choice == '2':
+                subjects = services.list_subjects()
+                if not subjects:
+                    print('\nСпочатку додайте хоча б один предмет.')
+                    continue
+                classes = services.list_school_classes()
+                if not classes:
+                    print('\nСпочатку додайте хоча б один клас.')
+                    continue
+                teachers = services.list_teachers()
+                if not teachers:
+                    print('\nСпочатку додайте хоча б одного вчителя.')
+                    continue
+
+                print('\nДні тижня:')
+                for idx, day in enumerate(services.VALID_DAYS, start=1):
+                    print(f'{idx}. {day}')
+                day_input = input('Оберіть номер або назву дня тижня: ')
+                start_time = input('Година початку (ГГ:ХХ, наприклад 08:30): ')
+
+                print('\nДоступні предмети:')
+                print_records(subjects, '')
+                subject_id = prompt_int('Введіть ID предмета: ')
+
+                print('\nДоступні класи:')
+                print_records(classes, '')
+                class_id = prompt_int('Введіть ID класу: ')
+
+                print('\nДоступні вчителі:')
+                print_records(teachers, '')
+                teacher_id = prompt_int('Введіть ID вчителя: ')
+
+                lesson = services.create_schedule(
+                    day_of_week=day_input,
+                    start_time=start_time,
+                    subject_id=subject_id,
+                    school_class_id=class_id,
+                    teacher_id=teacher_id,
+                )
+                print(f'Додано заняття: [ID: {lesson.id}] {lesson}')
+            elif choice == '0':
+                return
+            else:
+                print('Невідома команда. Спробуйте ще раз.')
+        except ValidationError as exc:
+            print(f'Помилка: {format_error(exc)}')
+
+
+def handle_grades_menu() -> None:
+    while True:
+        print('\n--- Керування оцінками ---')
+        print('1. Переглянути оцінки')
+        print('2. Додати оцінку')
+        print('0. Назад')
+        choice = input('Ваш вибір: ').strip()
+
+        try:
+            if choice == '1':
+                print_records(services.list_grades(), 'Список оцінок порожній.')
+            elif choice == '2':
+                students = services.list_students()
+                if not students:
+                    print('\nСпочатку додайте хоча б одного учня.')
+                    continue
+                subjects = services.list_subjects()
+                if not subjects:
+                    print('\nСпочатку додайте хоча б один предмет.')
+                    continue
+
+                print('\nДоступні учні:')
+                print_records(students, '')
+                student_id = prompt_int('Введіть ID учня: ')
+
+                print('\nДоступні предмети:')
+                print_records(subjects, '')
+                subject_id = prompt_int('Введіть ID предмета: ')
+
+                value = prompt_int('Оцінка (1–12): ')
+                grade_date = input('Дата (РРРР-ММ-ДД або Enter для сьогоднішньої): ')
+
+                grade = services.create_grade(
+                    student_id=student_id,
+                    subject_id=subject_id,
+                    value=value,
+                    grade_date=grade_date,
+                )
+                print(f'Додано оцінку: [ID: {grade.id}] {grade}')
+            elif choice == '0':
+                return
+            else:
+                print('Невідома команда. Спробуйте ще раз.')
+        except ValidationError as exc:
+            print(f'Помилка: {format_error(exc)}')
+
+
 def run_cli() -> None:
     try:
         while True:
@@ -178,6 +284,8 @@ def run_cli() -> None:
             print('2. Вчителі')
             print('3. Класи')
             print('4. Учні')
+            print('5. Розклад')
+            print('6. Оцінки')
             print('0. Вихід')
             choice = input('Оберіть розділ: ').strip()
 
@@ -189,6 +297,10 @@ def run_cli() -> None:
                 handle_classes_menu()
             elif choice == '4':
                 handle_students_menu()
+            elif choice == '5':
+                handle_schedule_menu()
+            elif choice == '6':
+                handle_grades_menu()
             elif choice == '0':
                 print('До побачення!')
                 break
