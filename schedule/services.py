@@ -15,7 +15,8 @@ def create_subject(name: str, description: str = '') -> Subject:
     clean_description = description.strip()
     if not clean_name:
         raise ValidationError('Назва предмета не може бути порожньою.')
-    if Subject.objects.filter(name__iexact=clean_name).exists():
+    folded = clean_name.casefold()
+    if any(item.name.casefold() == folded for item in Subject.objects.only('name')):
         raise ValidationError(f'Предмет "{clean_name}" вже існує.')
     try:
         return Subject.objects.create(name=clean_name, description=clean_description)
@@ -32,7 +33,11 @@ def update_subject(subject_id: int, name: str | None = None, description: str | 
         clean_name = name.strip()
         if not clean_name:
             raise ValidationError('Назва предмета не може бути порожньою.')
-        if Subject.objects.filter(name__iexact=clean_name).exclude(pk=subject_id).exists():
+        folded = clean_name.casefold()
+        if any(
+            item.name.casefold() == folded
+            for item in Subject.objects.exclude(pk=subject_id).only('name')
+        ):
             raise ValidationError(f'Предмет "{clean_name}" вже існує.')
         subject.name = clean_name
 
@@ -82,7 +87,8 @@ def create_school_class(name: str, year: int) -> SchoolClass:
         raise ValidationError('Назва класу не може бути порожньою.')
     if isinstance(year, bool) or not isinstance(year, int) or year <= 0:
         raise ValidationError('Рік навчання має бути додатним цілим числом.')
-    if SchoolClass.objects.filter(name__iexact=clean_name).exists():
+    folded = clean_name.casefold()
+    if any(item.name.casefold() == folded for item in SchoolClass.objects.only('name')):
         raise ValidationError(f'Клас "{clean_name}" вже існує.')
     try:
         return SchoolClass.objects.create(name=clean_name, year=year)
@@ -99,7 +105,11 @@ def update_school_class(class_id: int, name: str | None = None, year: int | None
         clean_name = name.strip()
         if not clean_name:
             raise ValidationError('Назва класу не може бути порожньою.')
-        if SchoolClass.objects.filter(name__iexact=clean_name).exclude(pk=class_id).exists():
+        folded = clean_name.casefold()
+        if any(
+            item.name.casefold() == folded
+            for item in SchoolClass.objects.exclude(pk=class_id).only('name')
+        ):
             raise ValidationError(f'Клас "{clean_name}" вже існує.')
         school_class.name = clean_name
 
